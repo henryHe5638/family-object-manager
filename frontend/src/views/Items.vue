@@ -127,9 +127,10 @@
             />
             <router-link :to="`/items/${item.id}`" class="flex items-start gap-3 flex-1 min-w-0">
             <img
-              v-if="item.image_data || item.image_url"
+              v-if="imagesReady && (item.image_data || item.image_url)"
               :src="getImageUrl(item.image_url, item.image_data)"
               alt="物品图片"
+              loading="lazy"
               class="h-20 w-20 object-contain rounded bg-gray-100 dark:bg-gray-700 shrink-0"
             />
             <div v-else class="h-20 w-20 bg-gray-200 rounded flex items-center justify-center shrink-0">
@@ -228,10 +229,11 @@
                   <td class="px-2 py-4 text-center">
                     <router-link :to="`/items/${item.id}`" class="inline-block align-middle">
                       <img
-                        v-if="item.image_data || item.image_url"
+                        v-if="imagesReady && (item.image_data || item.image_url)"
                         :src="getImageUrl(item.image_url, item.image_data)"
                         alt="物品图片"
                         title="点击查看详情"
+                        loading="lazy"
                         class="h-24 w-24 object-contain rounded bg-gray-100 dark:bg-gray-700"
                       />
                       <div v-else class="h-24 w-24 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
@@ -319,9 +321,10 @@
           <router-link :to="`/items/${item.id}`" class="block">
             <div class="aspect-square bg-gray-100 rounded-t-lg overflow-hidden">
               <img
-                v-if="item.image_data || item.image_url"
+                v-if="imagesReady && (item.image_data || item.image_url)"
                 :src="getImageUrl(item.image_url, item.image_data)"
                 :alt="item.name"
+                loading="lazy"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
               />
               <div v-else class="w-full h-full flex items-center justify-center text-gray-400">
@@ -462,6 +465,8 @@ const SortArrow = defineComponent({
 const items = ref<any[]>([]);
 const locations = ref<any[]>([]);
 const drawers = ref<any[]>([]);
+// 图片延迟加载：表格先渲染，图片稍后挂载
+const imagesReady = ref(false);
 const showModal = ref(false);
 const editingItem = ref<any>(null);
 
@@ -532,6 +537,10 @@ const loadData = async () => {
     locations.value = locationsRes.data || locationsRes;
     drawers.value = drawersRes.data || drawersRes;
     selectedIds.value = new Set();
+    // 先让表格文字渲染完成，再挂载图片，避免图片阻塞列表展示
+    setTimeout(() => {
+      imagesReady.value = true;
+    }, 50);
   } catch (error) {
     console.error("加载数据失败:", error);
   }

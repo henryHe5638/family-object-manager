@@ -96,7 +96,8 @@ router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
   
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    next('/login');
+    // 记录目标地址，登录后跳回（扫码进入时尤其重要）
+    next({ name: 'Login', query: { redirect: to.fullPath } });
   } else if ((to.name === 'Login' || to.name === 'Register') && authStore.isAuthenticated) {
     next('/');
   } else if (to.meta.requiresAdmin && !authStore.isAdmin) {

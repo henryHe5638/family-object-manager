@@ -64,11 +64,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { settingsApi, authApi } from '../api/modules';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 
 const username = ref('');
@@ -108,7 +109,9 @@ const handleLogin = async () => {
 
   try {
     await authStore.login(username.value, password.value);
-    router.push('/');
+    // 登录成功后跳回来源地址（如扫码进入的页面）
+    const redirect = route.query.redirect as string | undefined;
+    router.push(redirect && redirect.startsWith('/') ? redirect : '/');
   } catch (err: any) {
     error.value = err.message || '登录失败';
   } finally {
