@@ -47,7 +47,12 @@ router.get('/', (req: any, res) => {
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const items = db.prepare(`
-      SELECT i.*, 
+      SELECT i.id, i.name, i.description, i.brand, i.size,
+             i.item_category_id, i.location_id, i.drawer_id,
+             i.purchase_date, i.production_date, i.purchase_price, i.expiry_date,
+             i.quantity, i.status, i.is_private, i.image_url, i.qr_code,
+             i.created_by, i.created_at, i.updated_at,
+             CASE WHEN i.image_data IS NOT NULL OR i.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image,
              ic.name as category_name,
              l.name as location_name,
              d.name as drawer_name,
@@ -127,6 +132,40 @@ router.get('/expired', (req: any, res) => {
   } catch (error) {
     console.error('获取已过期物品错误:', error);
     res.status(500).json({ error: '获取已过期物品失败' });
+  }
+});
+
+// 获取物品图片（列表接口不返回图片，按需单独加载，供 <img> 直接使用）
+router.get('/:id/image', (req: any, res) => {
+  try {
+    const { id } = req.params;
+    const item: any = db.prepare('SELECT id, is_private, created_by, image_url, image_data FROM items WHERE id = ?').get(id);
+
+    if (!item) {
+      return res.status(404).json({ error: '物品不存在' });
+    }
+
+    if (!canAccessItem(item, req)) {
+      return res.status(403).json({ error: '无权访问该物品' });
+    }
+
+    if (item.image_data && item.image_data.startsWith('data:')) {
+      const match = item.image_data.match(/^data:([^;]+);base64,(.+)$/);
+      if (match) {
+        res.setHeader('Content-Type', match[1]);
+        res.setHeader('Cache-Control', 'private, max-age=86400');
+        return res.send(Buffer.from(match[2], 'base64'));
+      }
+    }
+
+    if (item.image_url) {
+      return res.redirect(item.image_url);
+    }
+
+    res.status(404).json({ error: '物品无图片' });
+  } catch (error) {
+    console.error('获取物品图片错误:', error);
+    res.status(500).json({ error: '获取物品图片失败' });
   }
 });
 

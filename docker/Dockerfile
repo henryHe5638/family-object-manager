@@ -26,7 +26,9 @@ WORKDIR /app/backend
 COPY backend/package.json ./
 
 # 安装编译工具（better-sqlite3 在 musl 环境下需要从源码编译）
-RUN apk add --no-cache python3 make g++
+# 使用阿里云镜像源，避免 apk 访问 dl-cdn.alpinelinux.org 卡住
+RUN sed -i 's|https://dl-cdn.alpinelinux.org|http://mirrors.aliyun.com|g' /etc/apk/repositories \
+    && apk add --no-cache python3 make g++
 
 # 启用 corepack 并安装依赖
 RUN corepack enable && pnpm install --no-frozen-lockfile
@@ -44,7 +46,8 @@ WORKDIR /app
 
 # 安装生产依赖
 COPY backend/package.json ./
-RUN apk add --no-cache python3 make g++
+RUN sed -i 's|https://dl-cdn.alpinelinux.org|http://mirrors.aliyun.com|g' /etc/apk/repositories \
+    && apk add --no-cache python3 make g++
 RUN corepack enable && pnpm install --prod --no-frozen-lockfile
 
 # 从构建阶段复制编译后的后端代码

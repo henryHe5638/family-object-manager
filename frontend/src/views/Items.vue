@@ -127,8 +127,8 @@
             />
             <router-link :to="`/items/${item.id}`" class="flex items-start gap-3 flex-1 min-w-0">
             <img
-              v-if="imagesReady && (item.image_data || item.image_url)"
-              :src="getImageUrl(item.image_url, item.image_data)"
+              v-if="item.has_image || item.image_url"
+              :src="getItemImageUrl(item)"
               alt="物品图片"
               loading="lazy"
               class="h-20 w-20 object-contain rounded bg-gray-100 dark:bg-gray-700 shrink-0"
@@ -229,8 +229,8 @@
                   <td class="px-2 py-4 text-center">
                     <router-link :to="`/items/${item.id}`" class="inline-block align-middle">
                       <img
-                        v-if="imagesReady && (item.image_data || item.image_url)"
-                        :src="getImageUrl(item.image_url, item.image_data)"
+                        v-if="item.has_image || item.image_url"
+                        :src="getItemImageUrl(item)"
                         alt="物品图片"
                         title="点击查看详情"
                         loading="lazy"
@@ -321,8 +321,8 @@
           <router-link :to="`/items/${item.id}`" class="block">
             <div class="aspect-square bg-gray-100 rounded-t-lg overflow-hidden">
               <img
-                v-if="imagesReady && (item.image_data || item.image_url)"
-                :src="getImageUrl(item.image_url, item.image_data)"
+                v-if="item.has_image || item.image_url"
+                :src="getItemImageUrl(item)"
                 :alt="item.name"
                 loading="lazy"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
@@ -465,8 +465,6 @@ const SortArrow = defineComponent({
 const items = ref<any[]>([]);
 const locations = ref<any[]>([]);
 const drawers = ref<any[]>([]);
-// 图片延迟加载：表格先渲染，图片稍后挂载
-const imagesReady = ref(false);
 const showModal = ref(false);
 const editingItem = ref<any>(null);
 
@@ -537,10 +535,6 @@ const loadData = async () => {
     locations.value = locationsRes.data || locationsRes;
     drawers.value = drawersRes.data || drawersRes;
     selectedIds.value = new Set();
-    // 先让表格文字渲染完成，再挂载图片，避免图片阻塞列表展示
-    setTimeout(() => {
-      imagesReady.value = true;
-    }, 50);
   } catch (error) {
     console.error("加载数据失败:", error);
   }
@@ -700,25 +694,11 @@ const editItem = (item: any) => {
   showModal.value = true;
 };
 
-// 获取图片完整 URL
-const getImageUrl = (imageUrl: string, imageData?: string) => {
-  // 优先使用 image_data (Base64)
-  if (imageData && imageData.startsWith('data:')) return imageData;
-  if (!imageUrl) return "";
-  // 如果是 Base64，直接返回
-  if (imageUrl.startsWith('data:')) return imageUrl;
-  // 如果是完整 URL，直接返回
-  if (imageUrl.startsWith("http")) return imageUrl;
-  // 兼容旧数据：拼接路径
-  const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
-  const shouldUseRuntime =
-    typeof window !== "undefined" &&
-    !import.meta.env.VITE_API_URL &&
-    window.location.hostname !== "localhost" &&
-    window.location.hostname !== "127.0.0.1";
-  const runtimeBase = typeof window !== "undefined" ? window.location.origin : "";
-  const baseUrl = shouldUseRuntime ? runtimeBase : apiUrl.replace("/api", "");
-  return `${baseUrl}${imageUrl}`;
+// 图片按需单独加载：列表接口不返回图片数据，<img> 直接请求该地址
+const getItemImageUrl = (item: any) => {
+  const token = localStorage.getItem('token') || '';
+  const apiUrl = import.meta.env.VITE_API_URL || `${window.location.origin}/api`;
+  return `${apiUrl}/items/${item.id}/image?token=${encodeURIComponent(token)}`;
 };
 
 const confirmDialog = ref<InstanceType<typeof ConfirmDialog>>();
