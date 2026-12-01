@@ -697,7 +697,17 @@ const editItem = (item: any) => {
 // 图片按需单独加载：列表接口不返回图片数据，<img> 直接请求该地址
 const getItemImageUrl = (item: any) => {
   const token = localStorage.getItem('token') || '';
-  const apiUrl = import.meta.env.VITE_API_URL || `${window.location.origin}/api`;
+  const envApiUrl = import.meta.env.VITE_API_URL;
+  const hostname = window.location.hostname;
+  // 与 axios 实例一致：env 里配的是 localhost 而当前不是 localhost 访问时，改用当前地址
+  const shouldUseRuntime =
+    !!envApiUrl &&
+    envApiUrl.includes('localhost') &&
+    hostname !== 'localhost' &&
+    hostname !== '127.0.0.1';
+  const apiUrl = shouldUseRuntime
+    ? `${window.location.origin}/api`
+    : envApiUrl || `${window.location.origin}/api`;
   return `${apiUrl}/items/${item.id}/image?token=${encodeURIComponent(token)}`;
 };
 
