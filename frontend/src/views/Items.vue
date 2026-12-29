@@ -397,6 +397,7 @@
 
       <!-- 批量打印设置弹窗 -->
       <BatchPrintModal
+        v-if="showPrintModal"
         :show="showPrintModal"
         :selection="printSelection"
         @close="showPrintModal = false"
@@ -432,14 +433,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from "vue";
+import { ref, onMounted, computed, watch, defineAsyncComponent } from "vue";
 import Layout from "../components/Layout.vue";
 import BaseModal from "../components/BaseModal.vue";
 import ItemFormModal from "../components/ItemFormModal.vue";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
 import { itemApi, locationApi, drawerApi } from "../api/modules";
 import QRCodeDisplay from "../components/QRCodeDisplay.vue";
-import BatchPrintModal from "../components/BatchPrintModal.vue";
+import { getEntityImageUrl } from "../utils/image";
+
+const BatchPrintModal = defineAsyncComponent(() => import("../components/BatchPrintModal.vue"));
 import type { PrintSelection } from "../utils/batchPrint";
 import { h, defineComponent } from "vue";
 
@@ -695,21 +698,7 @@ const editItem = (item: any) => {
 };
 
 // 图片按需单独加载：列表接口不返回图片数据，<img> 直接请求该地址
-const getItemImageUrl = (item: any) => {
-  const token = localStorage.getItem('token') || '';
-  const envApiUrl = import.meta.env.VITE_API_URL;
-  const hostname = window.location.hostname;
-  // 与 axios 实例一致：env 里配的是 localhost 而当前不是 localhost 访问时，改用当前地址
-  const shouldUseRuntime =
-    !!envApiUrl &&
-    envApiUrl.includes('localhost') &&
-    hostname !== 'localhost' &&
-    hostname !== '127.0.0.1';
-  const apiUrl = shouldUseRuntime
-    ? `${window.location.origin}/api`
-    : envApiUrl || `${window.location.origin}/api`;
-  return `${apiUrl}/items/${item.id}/image?token=${encodeURIComponent(token)}`;
-};
+const getItemImageUrl = (item: any) => getEntityImageUrl('items', item.id);
 
 const confirmDialog = ref<InstanceType<typeof ConfirmDialog>>();
 const deletingItemId = ref<number | null>(null);

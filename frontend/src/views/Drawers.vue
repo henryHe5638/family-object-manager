@@ -87,8 +87,10 @@
             />
             <router-link :to="`/drawers/${drawer.id}`" class="flex items-start gap-3 flex-1 min-w-0">
             <img
-              v-if="drawer.image_url"
-              :src="getImageUrl(drawer.image_url)"
+              v-if="drawer.has_image || drawer.image_url"
+              :src="getEntityImageUrl('drawers', drawer.id)"
+              loading="lazy"
+              decoding="async"
               alt="抽屉图片"
               class="h-20 w-20 object-contain rounded bg-gray-100 dark:bg-gray-700 shrink-0"
             />
@@ -164,8 +166,10 @@
                   <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-center">
                     <router-link :to="`/drawers/${drawer.id}`" class="inline-block align-middle">
                       <img
-                        v-if="drawer.image_url"
-                        :src="getImageUrl(drawer.image_url)"
+                        v-if="drawer.has_image || drawer.image_url"
+                        :src="getEntityImageUrl('drawers', drawer.id)"
+                        loading="lazy"
+                        decoding="async"
                         alt="抽屉图片"
                         title="点击查看详情"
                         class="h-24 w-24 object-contain rounded bg-gray-100 dark:bg-gray-700"
@@ -233,8 +237,10 @@
           <router-link :to="`/drawers/${drawer.id}`" class="block cursor-pointer">
             <div class="aspect-square bg-gray-100 rounded-t-lg overflow-hidden">
               <img
-                v-if="drawer.image_url"
-                :src="getImageUrl(drawer.image_url)"
+                v-if="drawer.has_image || drawer.image_url"
+                :src="getEntityImageUrl('drawers', drawer.id)"
+                loading="lazy"
+                decoding="async"
                 :alt="drawer.name"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
               />
@@ -357,6 +363,7 @@
 
       <!-- 批量打印设置弹窗 -->
       <BatchPrintModal
+        v-if="showPrintModal"
         :show="showPrintModal"
         :selection="printSelection"
         @close="showPrintModal = false"
@@ -366,7 +373,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, reactive, computed, nextTick } from "vue";
+import { ref, onMounted, reactive, computed, nextTick, defineAsyncComponent } from "vue";
 import Layout from "../components/Layout.vue";
 import BaseModal from "../components/BaseModal.vue";
 import { drawerApi, locationApi } from "../api/modules";
@@ -374,7 +381,9 @@ import { useAuthStore } from "../stores/auth";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
 import ImageUpload from "../components/ImageUpload.vue";
 import QRCodeDisplay from "../components/QRCodeDisplay.vue";
-import BatchPrintModal from "../components/BatchPrintModal.vue";
+import { getEntityImageUrl } from "../utils/image";
+
+const BatchPrintModal = defineAsyncComponent(() => import("../components/BatchPrintModal.vue"));
 import type { PrintSelection } from "../utils/batchPrint";
 
 const authStore = useAuthStore();
@@ -598,21 +607,6 @@ const closeQRModal = () => {
   qrCodeModal.value = null;
 };
 
-// 获取图片完整 URL
-const getImageUrl = (imageUrl: string) => {
-  if (!imageUrl) return "";
-  if (imageUrl.startsWith("data:")) return imageUrl;
-  if (imageUrl.startsWith("http")) return imageUrl;
-  const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
-  const shouldUseRuntime =
-    typeof window !== "undefined" &&
-    !import.meta.env.VITE_API_URL &&
-    window.location.hostname !== "localhost" &&
-    window.location.hostname !== "127.0.0.1";
-  const runtimeBase = typeof window !== "undefined" ? window.location.origin : "";
-  const baseUrl = shouldUseRuntime ? runtimeBase : apiUrl.replace("/api", "");
-  return `${baseUrl}${imageUrl}`;
-};
 
 onMounted(() => {
   loadData();

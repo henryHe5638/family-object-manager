@@ -31,6 +31,20 @@ async function generateQRCodeImage(drawerId: number): Promise<string> {
   return qrCodeImage;
 }
 
+const DRAWER_LIST_FIELDS = `
+  d.id, d.name, d.description, d.location_id, d.parent_id,
+  d.is_private, d.image_url, d.qr_code, d.created_by, d.created_at,
+  CASE WHEN d.image_data IS NOT NULL OR d.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image
+`;
+
+const DRAWER_ITEM_FIELDS = `
+  i.id, i.name, i.description, i.brand, i.size, i.item_category_id, i.location_id,
+  i.drawer_id, i.purchase_date, i.production_date, i.purchase_price, i.expiry_date,
+  i.quantity, i.status, i.is_private, i.image_url, i.qr_code, i.created_by,
+  i.created_at, i.updated_at,
+  CASE WHEN i.image_data IS NOT NULL OR i.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image
+`;
+
 // 获取所有抽屉（普通用户仅返回公开的和自己的抽屉）
 router.get('/', (req: any, res) => {
   try {
@@ -38,7 +52,7 @@ router.get('/', (req: any, res) => {
     const ownParams = req.role === 'admin' ? [] : [req.userId];
 
     const drawers = db.prepare(`
-      SELECT d.*, l.name as location_name, u.username as creator_name
+      SELECT ${DRAWER_LIST_FIELDS}, l.name as location_name, u.username as creator_name
       FROM drawers d
       LEFT JOIN locations l ON d.location_id = l.id
       LEFT JOIN users u ON d.created_by = u.id
@@ -52,12 +66,36 @@ router.get('/', (req: any, res) => {
   }
 });
 
+router.get('/:id/image', (req: any, res) => {
+  try {
+    const drawer: any = db.prepare(
+      'SELECT id, is_private, created_by, image_url, image_data FROM drawers WHERE id = ?'
+    ).get(req.params.id);
+    if (!drawer) return res.status(404).json({ error: '抽屉不存在' });
+    if (!canAccessDrawer(drawer, req)) return res.status(403).json({ error: '无权访问该抽屉' });
+
+    if (drawer.image_data?.startsWith('data:')) {
+      const match = drawer.image_data.match(/^data:([^;]+);base64,(.+)$/);
+      if (match) {
+        res.setHeader('Content-Type', match[1]);
+        res.setHeader('Cache-Control', 'private, max-age=86400');
+        return res.send(Buffer.from(match[2], 'base64'));
+      }
+    }
+    if (drawer.image_url) return res.redirect(drawer.image_url);
+    res.status(404).json({ error: '抽屉无图片' });
+  } catch (error) {
+    console.error('获取抽屉图片错误:', error);
+    res.status(500).json({ error: '获取抽屉图片失败' });
+  }
+});
+
 // 获取单个抽屉详情
 router.get('/:id', (req: any, res) => {
   try {
     const { id } = req.params;
     const drawer: any = db.prepare(`
-      SELECT d.*, l.name as location_name
+      SELECT ${DRAWER_LIST_FIELDS}, l.name as location_name
       FROM drawers d
       LEFT JOIN locations l ON d.location_id = l.id
       WHERE d.id = ?
@@ -75,7 +113,7 @@ router.get('/:id', (req: any, res) => {
     const itemVisibility = req.role === 'admin' ? '' : 'AND (i.is_private = 0 OR i.created_by = ? OR i.created_by IS NULL)';
     const itemParams = req.role === 'admin' ? [id] : [id, req.userId];
     const items = db.prepare(`
-      SELECT i.*, ic.name as category_name
+      SELECT ${DRAWER_ITEM_FIELDS}, ic.name as category_name
       FROM items i
       LEFT JOIN item_categories ic ON i.item_category_id = ic.id
       WHERE i.drawer_id = ? ${itemVisibility}
@@ -120,7 +158,7 @@ router.get('/qr/:qrCode', (req, res) => {
   try {
     const { qrCode } = req.params;
     const drawer: any = db.prepare(`
-      SELECT d.*, l.name as location_name
+      SELECT ${DRAWER_LIST_FIELDS}, l.name as location_name
       FROM drawers d
       LEFT JOIN locations l ON d.location_id = l.id
       WHERE d.qr_code = ?
@@ -138,7 +176,7 @@ router.get('/qr/:qrCode', (req, res) => {
     const itemVisibility = req.role === 'admin' ? '' : 'AND (i.is_private = 0 OR i.created_by = ? OR i.created_by IS NULL)';
     const itemParams = req.role === 'admin' ? [drawer.id] : [drawer.id, req.userId];
     const items = db.prepare(`
-      SELECT i.*, ic.name as category_name
+      SELECT ${DRAWER_ITEM_FIELDS}, ic.name as category_name
       FROM items i
       LEFT JOIN item_categories ic ON i.item_category_id = ic.id
       WHERE i.drawer_id = ? ${itemVisibility}

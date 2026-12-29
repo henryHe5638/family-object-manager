@@ -83,7 +83,12 @@ router.get('/expiring', (req: any, res) => {
     const ownParams = req.role === 'admin' ? [] : [req.userId];
 
     const items = db.prepare(`
-      SELECT i.*, 
+      SELECT i.id, i.name, i.description, i.brand, i.size,
+             i.item_category_id, i.location_id, i.drawer_id,
+             i.purchase_date, i.production_date, i.purchase_price, i.expiry_date,
+             i.quantity, i.status, i.is_private, i.image_url, i.qr_code,
+             i.created_by, i.created_at, i.updated_at,
+             CASE WHEN i.image_data IS NOT NULL OR i.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image,
              ic.name as category_name,
              l.name as location_name,
              d.name as drawer_name
@@ -114,7 +119,12 @@ router.get('/expired', (req: any, res) => {
     const ownParams = req.role === 'admin' ? [] : [req.userId];
 
     const items = db.prepare(`
-      SELECT i.*, 
+      SELECT i.id, i.name, i.description, i.brand, i.size,
+             i.item_category_id, i.location_id, i.drawer_id,
+             i.purchase_date, i.production_date, i.purchase_price, i.expiry_date,
+             i.quantity, i.status, i.is_private, i.image_url, i.qr_code,
+             i.created_by, i.created_at, i.updated_at,
+             CASE WHEN i.image_data IS NOT NULL OR i.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image,
              ic.name as category_name,
              l.name as location_name,
              d.name as drawer_name
@@ -132,6 +142,47 @@ router.get('/expired', (req: any, res) => {
   } catch (error) {
     console.error('获取已过期物品错误:', error);
     res.status(500).json({ error: '获取已过期物品失败' });
+  }
+});
+
+// 批量移动物品到指定抽屉（地点与私有状态跟随抽屉），供抽屉详情页批量添加使用
+router.post('/batch-move', (req: any, res) => {
+  try {
+    const { ids, drawer_id } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ error: '缺少要移动的物品' });
+    }
+    if (!drawer_id) {
+      return res.status(400).json({ error: '缺少目标抽屉' });
+    }
+    const drawer: any = db.prepare('SELECT id, is_private, location_id FROM drawers WHERE id = ?').get(drawer_id);
+    if (!drawer) {
+      return res.status(404).json({ error: '目标抽屉不存在' });
+    }
+
+    const getStmt = db.prepare('SELECT * FROM items WHERE id = ?');
+    const updateStmt = db.prepare(
+      'UPDATE items SET drawer_id = ?, location_id = ?, is_private = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+    );
+    let moved = 0;
+    const skipped: number[] = [];
+    const tx = db.transaction((idList: number[]) => {
+      for (const id of idList) {
+        const item = getStmt.get(id);
+        if (!item || !canModifyItem(item, req)) {
+          skipped.push(id);
+          continue;
+        }
+        updateStmt.run(drawer_id, drawer.location_id, drawer.is_private ? 1 : 0, id);
+        moved++;
+      }
+    });
+    tx(ids);
+
+    res.json({ message: `已添加 ${moved} 个物品`, moved, skipped });
+  } catch (error) {
+    console.error('批量移动物品错误:', error);
+    res.status(500).json({ error: '批量移动物品失败' });
   }
 });
 
@@ -174,7 +225,12 @@ router.get('/:id', (req: any, res) => {
   try {
     const { id } = req.params;
     const item = db.prepare(`
-      SELECT i.*, 
+      SELECT i.id, i.name, i.description, i.brand, i.size,
+             i.item_category_id, i.location_id, i.drawer_id,
+             i.purchase_date, i.production_date, i.purchase_price, i.expiry_date,
+             i.quantity, i.status, i.is_private, i.image_url, i.qr_code,
+             i.created_by, i.created_at, i.updated_at,
+             CASE WHEN i.image_data IS NOT NULL OR i.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image,
              ic.name as category_name,
              l.name as location_name,
              d.name as drawer_name,
@@ -460,7 +516,12 @@ router.get('/qr/:qrCode', (req, res) => {
   try {
     const { qrCode } = req.params;
     const item = db.prepare(`
-      SELECT i.*, 
+      SELECT i.id, i.name, i.description, i.brand, i.size,
+             i.item_category_id, i.location_id, i.drawer_id,
+             i.purchase_date, i.production_date, i.purchase_price, i.expiry_date,
+             i.quantity, i.status, i.is_private, i.image_url, i.qr_code,
+             i.created_by, i.created_at, i.updated_at,
+             CASE WHEN i.image_data IS NOT NULL OR i.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image,
              ic.name as category_name,
              l.name as location_name,
              d.name as drawer_name,

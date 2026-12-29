@@ -11,8 +11,9 @@
           <div class="sm:w-56 shrink-0">
             <div class="aspect-square bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden">
               <img
-                v-if="drawer.image_data || drawer.image_url"
-                :src="getImageUrl(drawer.image_url, drawer.image_data)"
+                v-if="drawer.has_image || drawer.image_url"
+                :src="getEntityImageUrl('drawers', drawer.id)"
+                decoding="async"
                 :alt="drawer.name"
                 class="max-w-full max-h-full object-contain"
               />
@@ -62,8 +63,10 @@
           >
             <router-link :to="`/items/${item.id}`" class="shrink-0">
               <img
-                v-if="item.image_data || item.image_url"
-                :src="getImageUrl(item.image_url, item.image_data)"
+                v-if="item.has_image || item.image_url"
+                :src="getItemImageUrl(item)"
+                loading="lazy"
+                decoding="async"
                 :alt="item.name"
                 title="点击查看详情"
                 class="h-14 w-14 object-contain rounded bg-white dark:bg-gray-600"
@@ -150,7 +153,7 @@
               v-model="batchFilter"
               type="text"
               class="input-inline flex-1"
-              placeholder="搜索物品名称..."
+              placeholder="搜索名称 / 品牌 / 类目 / 地点..."
             />
           </div>
           <div class="flex items-center justify-between mb-2">
@@ -183,9 +186,10 @@
                 @change="toggleBatchSelect(item.id)"
               />
               <img
-                v-if="item.image_data || item.image_url"
-                :src="getImageUrl(item.image_url, item.image_data)"
+                v-if="item.has_image || item.image_url"
+                :src="getItemImageUrl(item)"
                 :alt="item.name"
+                loading="lazy"
                 class="h-12 w-12 object-contain rounded bg-white dark:bg-gray-600 shrink-0"
               />
               <div v-else class="h-12 w-12 bg-gray-200 dark:bg-gray-600 rounded flex items-center justify-center shrink-0">
@@ -231,6 +235,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { getEntityImageUrl } from '../utils/image';
 import Layout from '../components/Layout.vue';
 import BaseModal from '../components/BaseModal.vue';
 import ItemFormModal from '../components/ItemFormModal.vue';
@@ -258,22 +263,9 @@ const getStatusMeta = (item: any): { text: string; badgeClass: string } => {
   return STATUS_META[item.status || 'stored'] || STATUS_META.stored!;
 };
 
-// 获取图片完整 URL
-const getImageUrl = (imageUrl: string, imageData?: string) => {
-  if (imageData && imageData.startsWith('data:')) return imageData;
-  if (!imageUrl) return '';
-  if (imageUrl.startsWith('data:')) return imageUrl;
-  if (imageUrl.startsWith('http')) return imageUrl;
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-  const shouldUseRuntime =
-    typeof window !== 'undefined' &&
-    !import.meta.env.VITE_API_URL &&
-    window.location.hostname !== 'localhost' &&
-    window.location.hostname !== '127.0.0.1';
-  const runtimeBase = typeof window !== 'undefined' ? window.location.origin : '';
-  const baseUrl = shouldUseRuntime ? runtimeBase : apiUrl.replace('/api', '');
-  return `${baseUrl}${imageUrl}`;
-};
+
+// 批量添加弹窗中的物品图片按需加载（列表接口不再返回图片数据）
+const getItemImageUrl = (item: any) => getEntityImageUrl('items', item.id);
 
 // 批量添加物品
 const showBatchModal = ref(false);
@@ -307,7 +299,9 @@ const filteredBatchCandidates = computed(() => {
   const q = batchFilter.value.trim().toLowerCase();
   if (!q) return batchCandidates.value;
   return batchCandidates.value.filter((it: any) =>
-    (it.name || '').toString().toLowerCase().includes(q)
+    [it.name, it.brand, it.category_name, it.location_name, it.drawer_name]
+      .filter(Boolean)
+      .some((field: any) => field.toString().toLowerCase().includes(q))
   );
 });
 
@@ -341,10 +335,7 @@ const confirmBatchAdd = async () => {
   const drawerId = Number(route.params.id);
   batchSubmitting.value = true;
   try {
-    // 现有 API 只有单条更新，逐条更新 drawer_id
-    for (const id of batchSelected.value) {
-      await itemApi.update(id, { drawer_id: drawerId });
-    }
+    await itemApi.batchMove(batchSelected.value, drawerId);
     showBatchModal.value = false;
     await loadDrawer();
   } catch (error: any) {

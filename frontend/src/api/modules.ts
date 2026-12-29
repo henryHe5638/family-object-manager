@@ -104,6 +104,7 @@ export const itemApi = {
   create: (data: any) => api.post('/items', data),
   update: (id: number, data: any) => api.put(`/items/${id}`, data),
   updateStatus: (id: number, status: string) => api.patch(`/items/${id}/status`, { status }),
+  batchMove: (ids: number[], drawerId: number) => api.post('/items/batch-move', { ids, drawer_id: drawerId }),
   delete: (id: number) => api.delete(`/items/${id}`),
 };
 
