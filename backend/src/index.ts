@@ -10,6 +10,7 @@ import locationsRouter from './routes/locations';
 import categoriesRouter from './routes/categories';
 import drawersRouter from './routes/drawers';
 import itemsRouter from './routes/items';
+import dashboardRouter from './routes/dashboard';
 import settingsRouter from './routes/settings';
 import uploadRouter from './routes/upload';
 
@@ -52,6 +53,7 @@ app.use('/api/locations', locationsRouter);
 app.use('/api/categories', categoriesRouter);
 app.use('/api/drawers', drawersRouter);
 app.use('/api/items', itemsRouter);
+app.use('/api/dashboard', dashboardRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/upload', uploadRouter);
 

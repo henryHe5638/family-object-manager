@@ -4,17 +4,14 @@
     <div class="px-4 sm:px-0">
       <div class="page-header">
         <h1 class="page-title">系统概览</h1>
-        <router-link
-          to="/scanner"
-          class="btn btn-primary"
-        >
+        <router-link to="/scanner" class="btn btn-primary">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13.5 8.5a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"></path>
           </svg>
           扫码识别
         </router-link>
       </div>
-      
+
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <div class="card">
           <div class="p-5">
@@ -115,24 +112,9 @@
         <div class="card p-6">
           <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">快速操作</h2>
           <div class="space-y-3">
-            <router-link
-              to="/items"
-              class="btn btn-primary w-full"
-            >
-              添加物品
-            </router-link>
-            <router-link
-              to="/drawers"
-              class="btn btn-success w-full"
-            >
-              创建抽屉
-            </router-link>
-            <router-link
-              to="/locations"
-              class="btn w-full bg-purple-600 text-white hover:bg-purple-700 focus:ring-purple-500"
-            >
-              管理地点
-            </router-link>
+            <router-link to="/items" class="btn btn-primary w-full">添加物品</router-link>
+            <router-link to="/drawers" class="btn btn-success w-full">创建抽屉</router-link>
+            <router-link to="/locations" class="btn w-full bg-purple-600 text-white hover:bg-purple-700 focus:ring-purple-500">管理地点</router-link>
           </div>
         </div>
       </div>
@@ -144,7 +126,7 @@
 import { ref, onMounted } from 'vue';
 import Layout from '../components/Layout.vue';
 import ExpiryModal from '../components/ExpiryModal.vue';
-import { itemApi, drawerApi } from '../api/modules';
+import { dashboardApi } from '../api/modules';
 
 const stats = ref({
   totalItems: 0,
@@ -163,24 +145,15 @@ const formatDate = (date: string) => {
 
 const loadDashboardData = async () => {
   try {
-    const [itemsRes, drawersRes, expiringRes, expiredRes] = await Promise.all([
-      itemApi.getAll(),
-      drawerApi.getAll(),
-      itemApi.getExpiring(30),
-      itemApi.getExpired(),
-    ]);
-
-    const items = itemsRes.data || itemsRes;
-    const drawers = drawersRes.data || drawersRes;
-    const expiring = expiringRes.data || expiringRes;
-    const expired = expiredRes.data || expiredRes;
-    
-    stats.value.totalItems = items.length;
-    stats.value.totalDrawers = drawers.length;
-    stats.value.expiringItems = expiring.length;
-    stats.value.expiredItems = expired.length;
-
-    recentItems.value = items.slice(0, 5);
+    const response = await dashboardApi.getStats();
+    const data = response.data || response;
+    stats.value = {
+      totalItems: data.totalItems,
+      totalDrawers: data.totalDrawers,
+      expiringItems: data.expiringItems,
+      expiredItems: data.expiredItems,
+    };
+    recentItems.value = data.recentItems || [];
   } catch (error) {
     console.error('加载数据失败:', error);
   }

@@ -94,6 +94,10 @@ export const drawerApi = {
   regenerateQR: (id: number) => api.post(`/drawers/${id}/regenerate-qr`),
 };
 
+export const dashboardApi = {
+  getStats: () => api.get('/dashboard'),
+};
+
 export const itemApi = {
   getAll: (params?: { status?: string }) => api.get('/items', { params }),
   getById: (id: number) => api.get(`/items/${id}`),
