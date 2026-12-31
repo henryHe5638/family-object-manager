@@ -12,54 +12,64 @@
       </div>
 
       <div class="card">
-        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-          <thead class="bg-gray-50 dark:bg-gray-700">
-            <tr>
-              <th class="th-cell">用户名</th>
-              <th class="th-cell">邮箱</th>
-              <th class="th-cell">状态</th>
-              <th class="th-cell">创建时间</th>
-              <th class="th-cell">操作</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-            <tr v-for="user in users" :key="user.id">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-                {{ user.username }}
-                <span v-if="user.id === currentUserId" class="ml-2 text-xs text-blue-600 dark:text-blue-400">(当前用户)</span>
-              </td>
-              <td class="td-cell">{{ user.email || '-' }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-center">
-                <span :class="['badge', user.disabled ? 'badge-red' : 'badge-green']">
-                  {{ user.disabled ? '已停用' : '正常' }}
-                </span>
-              </td>
-              <td class="td-cell">{{ formatDate(user.created_at) }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-center">
-                <div class="flex items-center justify-center space-x-3">
-                  <select v-model="user.role" @change="updateRole(user)" class="input-inline">
-                    <option value="user">user</option>
-                    <option value="admin">admin</option>
-                  </select>
-                  <button
-                    v-if="user.id !== currentUserId"
-                    @click="toggleUserStatus(user)"
-                    :class="['btn btn-sm', user.disabled ? 'btn-success' : 'btn-warning']"
-                  >
-                    {{ user.disabled ? '启用' : '停用' }}
-                  </button>
-                  <button
-                    v-if="user.id !== currentUserId"
-                    @click="deleteUser(user.id)"
-                    class="link-btn link-danger"
-                  >
-                    删除
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead class="table-head">
+              <tr>
+                <th class="th-cell">用户名</th>
+                <th class="th-cell">邮箱</th>
+                <th class="th-cell">状态</th>
+                <th class="th-cell">创建时间</th>
+                <th class="th-cell">操作</th>
+              </tr>
+            </thead>
+            <tbody class="table-body">
+              <tr v-for="user in users" :key="user.id" class="table-row">
+                <td class="cell-title">
+                  <div class="flex items-center justify-center gap-2">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-semibold text-white">
+                      {{ (user.username || '?').charAt(0).toUpperCase() }}
+                    </span>
+                    <span>{{ user.username }}</span>
+                    <span v-if="user.id === currentUserId" class="badge badge-blue">当前</span>
+                  </div>
+                </td>
+                <td class="td-cell">{{ user.email || '-' }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-center">
+                  <span :class="['badge', user.disabled ? 'badge-red' : 'badge-green']">
+                    {{ user.disabled ? '已停用' : '正常' }}
+                  </span>
+                </td>
+                <td class="td-cell">{{ formatDate(user.created_at) }}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-center">
+                  <div class="flex items-center justify-center gap-2">
+                    <select v-model="user.role" @change="updateRole(user)" class="input-inline !py-1.5 text-xs">
+                      <option value="user">user</option>
+                      <option value="admin">admin</option>
+                    </select>
+                    <button
+                      v-if="user.id !== currentUserId"
+                      @click="toggleUserStatus(user)"
+                      :class="['btn btn-sm', user.disabled ? 'btn-success' : 'btn-warning']"
+                    >
+                      {{ user.disabled ? '启用' : '停用' }}
+                    </button>
+                    <button
+                      v-if="user.id !== currentUserId"
+                      @click="deleteUser(user.id)"
+                      class="link-btn link-danger"
+                    >
+                      删除
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr v-if="users.length === 0">
+                <td colspan="5" class="px-6 py-12 text-center text-sm text-gray-500 dark:text-gray-400">暂无用户</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- 创建用户弹窗 -->
@@ -96,7 +106,10 @@
         </form>
       </BaseModal>
 
-      <div class="mt-6 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+      <div class="mt-5 flex items-start gap-3 rounded-xl border border-blue-200/70 dark:border-blue-500/20 bg-blue-50/70 dark:bg-blue-500/10 p-4">
+        <svg class="mt-0.5 h-5 w-5 shrink-0 text-blue-500 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
         <p class="text-sm text-blue-800 dark:text-blue-200">
           提示：新用户可以通过注册页面自行注册账号。当前登录用户无法删除自己的账号。
         </p>

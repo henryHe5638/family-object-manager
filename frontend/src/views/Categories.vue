@@ -16,18 +16,25 @@
       </div>
 
       <!-- 类目分组卡片 -->
-      <div class="space-y-6">
+      <div class="space-y-5">
         <div
           v-for="group in groups"
           :key="group.id"
           class="card"
         >
-          <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-            <div>
-              <h3 class="text-lg font-medium text-gray-900 dark:text-white">{{ group.name }}</h3>
-              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ group.description || '无描述' }}</p>
+          <div class="card-header">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5a2 2 0 011.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V5a2 2 0 012-2z" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <h3 class="card-title truncate">{{ group.name }}</h3>
+                <p class="mt-0.5 text-sm text-gray-500 dark:text-gray-400 truncate">{{ group.description || '无描述' }}</p>
+              </div>
             </div>
-            <div class="flex space-x-2">
+            <div class="flex flex-wrap gap-2">
               <button
                 @click="openItemModal(group.id)"
                 class="btn btn-primary btn-sm"
@@ -51,38 +58,48 @@
             </div>
           </div>
 
-          <div class="px-6 py-4">
+          <div class="card-body !py-4 sm:!py-5">
             <div v-if="group.items && group.items.length > 0" class="flex flex-wrap gap-2">
               <div
                 v-for="item in group.items"
                 :key="item.id"
-                class="badge badge-blue hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors group"
+                class="group inline-flex items-center gap-1 rounded-full border border-blue-100 dark:border-blue-500/20 bg-blue-50 dark:bg-blue-500/10 pl-3 pr-1.5 py-1 text-sm font-medium text-blue-700 dark:text-blue-300 transition-colors hover:bg-blue-100/70 dark:hover:bg-blue-500/20"
               >
                 <span>{{ item.name }}</span>
                 <button
                   @click="openItemModal(group.id, item)"
-                  class="ml-2 text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-200 opacity-0 group-hover:opacity-100 transition-opacity"
+                  class="rounded-full p-1 text-blue-500 dark:text-blue-400 hover:bg-white/70 dark:hover:bg-gray-800/60 opacity-0 group-hover:opacity-100 focus:opacity-100 transition"
                   title="编辑物品"
                 >
-                  ✏️
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.5-6.5a2.5 2.5 0 013.536 3.536L12.536 16.536 8 18l1.464-4.464z" />
+                  </svg>
                 </button>
                 <button
                   @click="deleteItem(item.id)"
-                  class="ml-1 text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-200 opacity-0 group-hover:opacity-100 transition-opacity"
+                  class="rounded-full p-1 text-red-500 dark:text-red-400 hover:bg-white/70 dark:hover:bg-gray-800/60 opacity-0 group-hover:opacity-100 focus:opacity-100 transition"
                   title="删除物品"
                 >
-                  ✖️
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
                 </button>
               </div>
             </div>
-            <div v-else class="text-sm text-gray-500 dark:text-gray-400 text-center py-2">
+            <div v-else class="py-3 text-center text-sm text-gray-400 dark:text-gray-500">
               此大类下暂无物品类目，点击上方“新增物品”按钮添加
             </div>
           </div>
         </div>
 
-        <div v-if="groups.length === 0" class="text-center py-12 bg-white dark:bg-gray-800 shadow rounded-lg">
-          <p class="text-gray-500 dark:text-gray-400">暂无类目数据</p>
+        <div v-if="groups.length === 0" class="card empty-state">
+          <span class="empty-state-icon">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5a2 2 0 011.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V5a2 2 0 012-2z" />
+            </svg>
+          </span>
+          <p class="font-medium text-gray-600 dark:text-gray-300">暂无类目数据</p>
+          <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">点击右上角「添加大类」开始创建</p>
         </div>
       </div>
 

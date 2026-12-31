@@ -43,24 +43,28 @@
           <!-- 视图切换 -->
           <div class="flex items-center space-x-2 sm:border-l sm:border-gray-200 sm:dark:border-gray-700 sm:pl-3">
             <label class="form-label whitespace-nowrap !mb-0">视图：</label>
-            <button
-              @click="viewMode = 'list'"
-              :class="viewMode === 'list' ? 'btn btn-primary' : 'btn btn-secondary'"
-              aria-label="列表视图"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-              </svg>
-            </button>
-            <button
-              @click="viewMode = 'grid'"
-              :class="viewMode === 'grid' ? 'btn btn-primary' : 'btn btn-secondary'"
-              aria-label="缩略图视图"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-              </svg>
-            </button>
+            <div class="segmented">
+              <button
+                @click="viewMode = 'list'"
+                class="segmented-btn"
+                :class="{ 'segmented-btn-active': viewMode === 'list' }"
+                aria-label="列表视图"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                </svg>
+              </button>
+              <button
+                @click="viewMode = 'grid'"
+                class="segmented-btn"
+                :class="{ 'segmented-btn-active': viewMode === 'grid' }"
+                aria-label="缩略图视图"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -77,7 +81,7 @@
       <!-- 列表视图 -->
       <!-- 手机端卡片列表 -->
       <div v-if="viewMode === 'list'" class="sm:hidden space-y-3">
-        <div v-for="drawer in filteredAndSortedDrawers" :key="drawer.id" class="card p-3">
+        <div v-for="drawer in filteredAndSortedDrawers" :key="drawer.id" class="card p-4">
           <div class="flex items-center gap-2">
             <input
               type="checkbox"
@@ -92,11 +96,11 @@
               loading="lazy"
               decoding="async"
               alt="抽屉图片"
-              class="h-20 w-20 object-contain rounded bg-gray-100 dark:bg-gray-700 shrink-0"
+              class="h-20 w-20 object-contain rounded-lg bg-gray-100 dark:bg-gray-700/60 border border-gray-100 dark:border-gray-700/60 shrink-0"
             />
-            <div v-else class="h-20 w-20 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center shrink-0">
-              <svg class="h-10 w-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            <div v-else class="thumb-box h-20 w-20 rounded-lg shrink-0">
+              <svg class="h-9 w-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
               </svg>
             </div>
             <div class="min-w-0 flex-1">
@@ -131,12 +135,22 @@
         </div>
       </div>
 
+      <div v-if="viewMode === 'list' && filteredAndSortedDrawers.length === 0" class="sm:hidden card empty-state">
+        <span class="empty-state-icon">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+        </span>
+        <p class="font-medium text-gray-600 dark:text-gray-300">暂无抽屉</p>
+        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">点击右上角「添加抽屉」创建第一个收纳空间</p>
+      </div>
+
       <!-- 平板及以上表格 -->
-      <div v-if="viewMode === 'list'" class="card hidden sm:block">
-        <div class="overflow-x-auto scroll-thin">
+      <div v-if="viewMode === 'list' && filteredAndSortedDrawers.length > 0" class="card hidden sm:block">
+        <div class="table-scroll">
           <div class="min-w-[700px]">
-            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead class="bg-gray-50 dark:bg-gray-700">
+            <table class="data-table">
+              <thead class="table-head">
                 <tr>
                   <th class="th-cell w-10 !px-2">
                     <input
@@ -155,8 +169,8 @@
                   <th class="th-cell">操作</th>
                 </tr>
               </thead>
-              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                <tr v-for="drawer in filteredAndSortedDrawers" :key="drawer.id" class="hover:bg-gray-50 dark:hover:bg-gray-700">
+              <tbody class="table-body">
+                <tr v-for="drawer in filteredAndSortedDrawers" :key="drawer.id" class="table-row">
                   <td class="px-2 py-4 text-center">
                     <input
                       type="checkbox"
@@ -174,11 +188,11 @@
                         decoding="async"
                         alt="抽屉图片"
                         title="点击查看详情"
-                        class="h-24 w-24 object-contain rounded bg-gray-100 dark:bg-gray-700"
+                        class="h-24 w-24 object-contain rounded-lg bg-gray-100 dark:bg-gray-700/60"
                       />
-                      <div v-else class="h-24 w-24 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
-                        <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      <div v-else class="thumb-box h-24 w-24 rounded-lg">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       </div>
                     </router-link>
@@ -229,6 +243,17 @@
         </div>
       </div>
 
+      <!-- 空状态 -->
+      <div v-else-if="filteredAndSortedDrawers.length === 0" class="hidden sm:flex card empty-state">
+        <span class="empty-state-icon">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+        </span>
+        <p class="font-medium text-gray-600 dark:text-gray-300">暂无抽屉</p>
+        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">点击右上角「添加抽屉」创建第一个收纳空间</p>
+      </div>
+
       <!-- 缩略图视图 -->
       <div
         v-else
@@ -237,21 +262,21 @@
         <div
           v-for="drawer in filteredAndSortedDrawers"
           :key="drawer.id"
-          class="card hover:shadow-lg transition-shadow group"
+          class="card group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
         >
           <router-link :to="`/drawers/${drawer.id}`" class="block cursor-pointer">
-            <div class="aspect-square bg-gray-100 rounded-t-lg overflow-hidden">
+            <div class="thumb-box aspect-square overflow-hidden">
               <img
                 v-if="drawer.has_image || drawer.image_url"
                 :src="getEntityImageUrl('drawers', drawer.id)"
                 loading="lazy"
                 decoding="async"
                 :alt="drawer.name"
-                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
+                class="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform duration-200"
               />
-              <div v-else class="w-full h-full flex items-center justify-center text-gray-400">
-                <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              <div v-else class="flex h-full w-full items-center justify-center">
+                <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                 </svg>
               </div>
             </div>

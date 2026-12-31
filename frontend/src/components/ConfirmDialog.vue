@@ -4,7 +4,7 @@
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <!-- 背景遮罩 -->
         <transition name="fade">
-          <div v-if="isVisible" class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="cancel"></div>
+          <div v-if="isVisible" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm transition-opacity" @click="cancel"></div>
         </transition>
 
         <!-- 居中对齐 -->
@@ -12,7 +12,7 @@
 
         <!-- 对话框面板 -->
         <transition name="slide">
-          <div v-if="isVisible" class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div v-if="isVisible" class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
               <div class="sm:flex sm:items-start">
                 <!-- 图标 -->

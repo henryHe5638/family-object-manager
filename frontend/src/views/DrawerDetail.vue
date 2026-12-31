@@ -1,24 +1,27 @@
 <template>
   <Layout>
     <div class="px-4 sm:px-0">
-      <router-link to="/drawers" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 mb-4 inline-block">
-        ← 返回抽屉列表
+      <router-link to="/drawers" class="mb-4 -ml-2 btn btn-ghost">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        返回抽屉列表
       </router-link>
 
-      <div v-if="drawer" class="card p-6 mb-6">
-        <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
+      <div v-if="drawer" class="card mb-5">
+        <div class="flex flex-col sm:flex-row gap-5 sm:gap-6 p-5 sm:p-6">
           <!-- 抽屉图片 -->
-          <div class="sm:w-56 shrink-0">
-            <div class="aspect-square bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden">
+          <div class="sm:w-52 shrink-0">
+            <div class="thumb-box aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-700/40">
               <img
                 v-if="drawer.has_image || drawer.image_url"
                 :src="getEntityImageUrl('drawers', drawer.id)"
                 decoding="async"
                 :alt="drawer.name"
-                class="max-w-full max-h-full object-contain"
+                class="max-h-full max-w-full object-contain p-2"
               />
-              <svg v-else class="w-24 h-24 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              <svg v-else class="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
               </svg>
             </div>
           </div>
@@ -26,9 +29,18 @@
           <div class="flex-1 min-w-0 flex flex-col">
             <div class="flex justify-between items-start gap-4">
               <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="badge badge-blue">{{ items.length }} 件物品</span>
+                  <span v-if="drawer.is_private" class="badge badge-gray">🔒 私人抽屉</span>
+                </div>
                 <h1 class="page-title">{{ drawer.name }}</h1>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ drawer.description || '无描述' }}</p>
-                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">地点: {{ drawer.location_name || '无' }}</p>
+                <div class="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-gray-100 dark:border-gray-700/60 bg-gray-50 dark:bg-gray-700/30 px-2.5 py-1.5 text-sm text-gray-600 dark:text-gray-300">
+                  <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  地点：{{ drawer.location_name || '无' }}
+                </div>
               </div>
               <button @click="openQR" class="btn btn-secondary btn-sm shrink-0">抽屉二维码</button>
             </div>
@@ -36,10 +48,13 @@
         </div>
       </div>
 
-      <div class="card p-6">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-lg font-medium text-gray-900 dark:text-white">抽屉中的物品</h2>
-          <div class="flex gap-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">抽屉中的物品</h2>
+            <p class="card-subtitle">共 {{ items.length }} 件物品</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
             <button
               @click="openAddItemModal"
               class="btn btn-primary"
@@ -54,12 +69,12 @@
             </button>
           </div>
         </div>
-        
-        <div v-if="items.length > 0" class="space-y-3">
+
+        <div v-if="items.length > 0" class="card-body !p-3 sm:!p-5 space-y-2.5">
           <div
             v-for="item in items"
             :key="item.id"
-            class="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+            class="flex items-center gap-3 rounded-xl border border-gray-100 dark:border-gray-700/70 bg-gray-50/60 dark:bg-gray-700/20 p-3 hover:bg-gray-100/70 dark:hover:bg-gray-700/40 transition-colors"
           >
             <router-link :to="`/items/${item.id}`" class="shrink-0">
               <img
@@ -69,11 +84,11 @@
                 decoding="async"
                 :alt="item.name"
                 title="点击查看详情"
-                class="h-14 w-14 object-contain rounded bg-white dark:bg-gray-600"
+                class="h-14 w-14 object-contain rounded-lg bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60"
               />
-              <div v-else class="h-14 w-14 bg-gray-200 dark:bg-gray-600 rounded flex items-center justify-center">
-                <svg class="h-7 w-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <div v-else class="thumb-box h-14 w-14 rounded-lg">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
             </router-link>
@@ -116,8 +131,14 @@
             </div>
           </div>
         </div>
-        <div v-else class="text-center py-8 text-gray-500 dark:text-gray-400">
-          此抽屉中暂无物品
+        <div v-else class="empty-state">
+          <span class="empty-state-icon">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </span>
+          <p class="font-medium text-gray-600 dark:text-gray-300">此抽屉中暂无物品</p>
+          <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">点击上方「添加物品」开始整理</p>
         </div>
       </div>
 
