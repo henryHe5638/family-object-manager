@@ -33,14 +33,14 @@ async function generateQRCodeImage(drawerId: number): Promise<string> {
 
 const DRAWER_LIST_FIELDS = `
   d.id, d.name, d.description, d.location_id, d.parent_id,
-  d.is_private, d.image_url, d.qr_code, d.created_by, d.created_at,
+  d.is_private, d.qr_code, d.created_by, d.created_at,
   CASE WHEN d.image_data IS NOT NULL OR d.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image
 `;
 
 const DRAWER_ITEM_FIELDS = `
   i.id, i.name, i.description, i.brand, i.size, i.item_category_id, i.location_id,
   i.drawer_id, i.purchase_date, i.production_date, i.purchase_price, i.expiry_date,
-  i.quantity, i.status, i.is_private, i.image_url, i.qr_code, i.created_by,
+  i.quantity, i.status, i.is_private, i.qr_code, i.created_by,
   i.created_at, i.updated_at,
   CASE WHEN i.image_data IS NOT NULL OR i.image_url IS NOT NULL THEN 1 ELSE 0 END as has_image
 `;
@@ -90,12 +90,13 @@ router.get('/:id/image', (req: any, res) => {
   }
 });
 
-// 获取单个抽屉详情
+// 获取单个抽屉详情（编辑时可通过 includeImage=1 单独取回原图）
 router.get('/:id', (req: any, res) => {
   try {
     const { id } = req.params;
+    const fields = req.query.includeImage === '1' ? 'd.*' : DRAWER_LIST_FIELDS;
     const drawer: any = db.prepare(`
-      SELECT ${DRAWER_LIST_FIELDS}, l.name as location_name
+      SELECT ${fields}, l.name as location_name
       FROM drawers d
       LEFT JOIN locations l ON d.location_id = l.id
       WHERE d.id = ?

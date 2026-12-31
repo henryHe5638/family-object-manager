@@ -85,7 +85,7 @@ export const settingsApi = {
 
 export const drawerApi = {
   getAll: () => api.get('/drawers'),
-  getById: (id: number) => api.get(`/drawers/${id}`),
+  getById: (id: number, includeImage: boolean = false) => api.get(`/drawers/${id}`, { params: includeImage ? { includeImage: '1' } : {} }),
   getByQRCode: (qrCode: string) => api.get(`/drawers/qr/${qrCode}`),
   getQRCode: (id: number) => api.get(`/drawers/${id}/qrcode`),
   create: (data: any) => api.post('/drawers', data),

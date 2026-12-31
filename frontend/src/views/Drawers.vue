@@ -542,16 +542,23 @@ const closeModal = () => {
   resetForm();
 };
 
-const editDrawer = (drawer: any) => {
-  editingDrawer.value = drawer;
-  Object.assign(form, {
-    name: drawer.name,
-    description: drawer.description,
-    location_id: drawer.location_id,
-    is_private: !!drawer.is_private,
-    image_url: drawer.image_url,
-  });
-  showModal.value = true;
+const editDrawer = async (drawer: any) => {
+  try {
+    const response = await drawerApi.getById(drawer.id, true);
+    const fullDrawer = response.data || response;
+    editingDrawer.value = drawer;
+    Object.assign(form, {
+      name: drawer.name,
+      description: drawer.description,
+      location_id: drawer.location_id,
+      is_private: !!drawer.is_private,
+      image_url: fullDrawer.image_url || fullDrawer.image_data,
+    });
+    showModal.value = true;
+  } catch (error) {
+    console.error("加载抽屉图片失败:", error);
+    alert("加载抽屉详情失败");
+  }
 };
 
 const saveDrawer = async () => {
