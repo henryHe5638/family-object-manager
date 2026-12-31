@@ -21,8 +21,8 @@
           <div class="w-full md:w-1/2 bg-gray-100 dark:bg-gray-700">
             <div class="aspect-square flex items-center justify-center p-4">
               <img 
-                v-if="item.image_data || item.image_url" 
-                :src="getImageUrl(item.image_url)" 
+                v-if="item.has_image || item.image_data || item.image_url"
+                :src="getEntityImageUrl('items', item.id)"
                 :alt="item.name"
                 class="max-w-full max-h-full object-contain rounded-lg"
               />
@@ -180,6 +180,7 @@ import Layout from '../components/Layout.vue';
 import QRCodeDisplay from '../components/QRCodeDisplay.vue';
 import ItemFormModal from '../components/ItemFormModal.vue';
 import { itemApi } from '../api/modules';
+import { getEntityImageUrl } from '../utils/image';
 
 const route = useRoute();
 const router = useRouter();
@@ -227,21 +228,6 @@ const loadItem = async () => {
   } finally {
     loading.value = false;
   }
-};
-
-const getImageUrl = (imageUrl: string) => {
-  if (!imageUrl) return '';
-  if (imageUrl.startsWith('data:')) return imageUrl;
-  if (imageUrl.startsWith('http')) return imageUrl;
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-  const shouldUseRuntime =
-    typeof window !== 'undefined' &&
-    apiUrl.includes('localhost') &&
-    window.location.hostname !== 'localhost' &&
-    window.location.hostname !== '127.0.0.1';
-  const runtimeBase = typeof window !== 'undefined' ? window.location.origin : '';
-  const baseUrl = shouldUseRuntime ? runtimeBase : apiUrl.replace('/api', '');
-  return `${baseUrl}${imageUrl}`;
 };
 
 const goBack = () => {

@@ -434,6 +434,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch, defineAsyncComponent } from "vue";
+import { useRoute } from "vue-router";
 import Layout from "../components/Layout.vue";
 import BaseModal from "../components/BaseModal.vue";
 import ItemFormModal from "../components/ItemFormModal.vue";
@@ -465,6 +466,7 @@ const SortArrow = defineComponent({
   },
 });
 
+const route = useRoute();
 const items = ref<any[]>([]);
 const locations = ref<any[]>([]);
 const drawers = ref<any[]>([]);
@@ -626,6 +628,20 @@ const toggleSort = (key: string) => {
 // 筛选和排序逻辑
 const filteredAndSortedItems = computed(() => {
   let list = [...items.value];
+  const today = new Date().toISOString().slice(0, 10);
+  const futureDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+  if (route.query.expiry === "expiring") {
+    list = list.filter((item) =>
+      item.expiry_date >= today &&
+      item.expiry_date <= futureDate &&
+      item.status !== "discarded"
+    );
+  } else if (route.query.expiry === "expired") {
+    list = list.filter((item) =>
+      item.expiry_date && item.expiry_date < today && item.status !== "discarded"
+    );
+  }
 
   // 筛选：单框 + 类型
   const fv = filterValue.value.trim();

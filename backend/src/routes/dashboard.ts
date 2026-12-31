@@ -41,7 +41,6 @@ router.get('/', (req: any, res) => {
       LEFT JOIN item_categories ic ON i.item_category_id = ic.id
       WHERE 1 = 1 ${itemVisibility.replace(/is_private/g, 'i.is_private').replace(/created_by/g, 'i.created_by')}
       ORDER BY i.created_at DESC, i.id DESC
-      LIMIT 5
     `).all(...itemParams);
 
     res.json({

@@ -114,6 +114,7 @@
               </p>
             </div>
           </router-link>
+          <DrawerItemList :items="itemsByDrawer.get(drawer.id) || []" class="mt-3" />
           </div>
           <div class="flex space-x-2 mt-3">
             <router-link :to="`/drawers/${drawer.id}`" class="btn btn-primary btn-sm flex-1">查看</router-link>
@@ -150,6 +151,7 @@
                   <th class="th-cell">名称</th>
                   <th class="th-cell hidden md:table-cell">描述</th>
                   <th class="th-cell hidden sm:table-cell">地点</th>
+                  <th class="th-cell">物品</th>
                   <th class="th-cell">操作</th>
                 </tr>
               </thead>
@@ -189,6 +191,9 @@
                   </td>
                   <td class="td-cell hidden md:table-cell">{{ drawer.description || "-" }}</td>
                   <td class="td-cell hidden sm:table-cell">{{ drawer.location_name || "-" }}</td>
+                  <td class="px-3 sm:px-6 py-4 w-56">
+                    <DrawerItemList :items="itemsByDrawer.get(drawer.id) || []" />
+                  </td>
                   <td class="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-center">
                     <!-- 手机端：精简操作，避免撑高表格行 -->
                     <div class="flex sm:hidden items-center justify-center space-x-1">
@@ -263,6 +268,7 @@
               </p>
             </div>
           </router-link>
+          <DrawerItemList :items="itemsByDrawer.get(drawer.id) || []" class="mx-3 mb-3" />
           <div class="px-3 pb-3 flex gap-2">
             <button @click.stop="showQRCode(drawer)" class="btn btn-secondary btn-sm flex-1">二维码</button>
             <button @click.stop="editDrawer(drawer)" class="btn btn-primary btn-sm flex-1">编辑</button>
@@ -376,7 +382,8 @@
 import { ref, onMounted, reactive, computed, nextTick, defineAsyncComponent } from "vue";
 import Layout from "../components/Layout.vue";
 import BaseModal from "../components/BaseModal.vue";
-import { drawerApi, locationApi } from "../api/modules";
+import DrawerItemList from "../components/DrawerItemList.vue";
+import { drawerApi, itemApi, locationApi } from "../api/modules";
 import { useAuthStore } from "../stores/auth";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
 import ImageUpload from "../components/ImageUpload.vue";
@@ -390,6 +397,17 @@ const authStore = useAuthStore();
 
 const drawers = ref<any[]>([]);
 const locations = ref<any[]>([]);
+const items = ref<any[]>([]);
+const itemsByDrawer = computed(() => {
+  const grouped = new Map<number, any[]>();
+  items.value.forEach((item) => {
+    if (!item.drawer_id) return;
+    const drawerItems = grouped.get(item.drawer_id) || [];
+    drawerItems.push(item);
+    grouped.set(item.drawer_id, drawerItems);
+  });
+  return grouped;
+});
 const selectedLocationId = ref<number | null>(null);
 const sortKey = ref<string>("name");
 const sortOrder = ref<number>(1); // 1 asc, -1 desc
@@ -409,13 +427,15 @@ const form = reactive({
 
 const loadData = async () => {
   try {
-    const [drawersRes, locationsRes] = await Promise.all([
+    const [drawersRes, locationsRes, itemsRes] = await Promise.all([
       drawerApi.getAll(),
       locationApi.getAll(),
+      itemApi.getAll(),
     ]);
 
     drawers.value = drawersRes.data || drawersRes;
     locations.value = locationsRes.data || locationsRes;
+    items.value = itemsRes.data || itemsRes;
     selectedIds.value = new Set();
   } catch (error) {
     console.error("加载数据失败:", error);

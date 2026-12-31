@@ -13,87 +13,39 @@
       </div>
 
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div class="card">
+        <router-link
+          v-for="card in statCards"
+          :key="card.label"
+          :to="card.to"
+          class="card block transition-shadow hover:shadow-lg"
+        >
           <div class="p-5">
             <div class="flex items-center">
               <div class="flex-shrink-0">
-                <svg class="h-6 w-6 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                <svg :class="['h-6 w-6', card.iconClass]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="card.icon" />
                 </svg>
               </div>
               <div class="ml-5 w-0 flex-1">
                 <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">物品总数</dt>
-                  <dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ stats.totalItems }}</dd>
+                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">{{ card.label }}</dt>
+                  <dd :class="['text-lg font-semibold', card.valueClass]">{{ card.value }}</dd>
                 </dl>
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <svg class="h-6 w-6 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                </svg>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">抽屉数量</dt>
-                  <dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ stats.totalDrawers }}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <svg class="h-6 w-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">即将到期</dt>
-                  <dd class="text-lg font-semibold text-yellow-600 dark:text-yellow-400">{{ stats.expiringItems }}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <svg class="h-6 w-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                </svg>
-              </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-gray-500 dark:text-gray-400 truncate">已过期</dt>
-                  <dd class="text-lg font-semibold text-red-600 dark:text-red-400">{{ stats.expiredItems }}</dd>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </div>
+        </router-link>
       </div>
 
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div class="card p-6">
           <h2 class="text-lg font-medium text-gray-900 dark:text-white mb-4">最近添加的物品</h2>
-          <div v-if="recentItems.length > 0" class="space-y-3">
-            <div
+          <div v-if="recentItems.length > 0" class="max-h-96 space-y-3 overflow-y-auto scroll-thin pr-2">
+            <router-link
               v-for="item in recentItems"
               :key="item.id"
-              class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded"
+              :to="`/items/${item.id}`"
+              class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded hover:bg-gray-100 dark:hover:bg-gray-600"
             >
               <div>
                 <div class="font-medium text-gray-900 dark:text-white">{{ item.name }}</div>
@@ -102,7 +54,7 @@
               <div class="text-sm text-gray-500 dark:text-gray-400">
                 {{ formatDate(item.created_at) }}
               </div>
-            </div>
+            </router-link>
           </div>
           <div v-else class="text-center py-8 text-gray-500 dark:text-gray-400">
             暂无物品
@@ -123,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import Layout from '../components/Layout.vue';
 import ExpiryModal from '../components/ExpiryModal.vue';
 import { dashboardApi } from '../api/modules';
@@ -137,6 +89,41 @@ const stats = ref({
 
 const recentItems = ref<any[]>([]);
 const expiryModal = ref();
+
+const statCards = computed(() => [
+  {
+    label: '物品总数',
+    value: stats.value.totalItems,
+    to: '/items',
+    icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+    iconClass: 'text-gray-400 dark:text-gray-500',
+    valueClass: 'text-gray-900 dark:text-white',
+  },
+  {
+    label: '抽屉数量',
+    value: stats.value.totalDrawers,
+    to: '/drawers',
+    icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10',
+    iconClass: 'text-gray-400 dark:text-gray-500',
+    valueClass: 'text-gray-900 dark:text-white',
+  },
+  {
+    label: '即将到期',
+    value: stats.value.expiringItems,
+    to: '/items?expiry=expiring',
+    icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+    iconClass: 'text-yellow-400',
+    valueClass: 'text-yellow-600 dark:text-yellow-400',
+  },
+  {
+    label: '已过期',
+    value: stats.value.expiredItems,
+    to: '/items?expiry=expired',
+    icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+    iconClass: 'text-red-400',
+    valueClass: 'text-red-600 dark:text-red-400',
+  },
+]);
 
 const formatDate = (date: string) => {
   if (!date) return '';
