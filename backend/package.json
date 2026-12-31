@@ -1,6 +1,6 @@
 {
   "name": "family-inventory-backend",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "家庭物资管理系统后端服务",
   "packageManager": "pnpm@9.15.0",
   "main": "dist/index.js",

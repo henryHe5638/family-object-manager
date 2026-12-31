@@ -118,8 +118,8 @@
               </p>
             </div>
           </router-link>
-          <DrawerItemList :items="itemsByDrawer.get(drawer.id) || []" class="mt-3" />
           </div>
+          <DrawerItemList :items="itemsByDrawer.get(drawer.id) || []" class="mt-3" />
           <div class="flex space-x-2 mt-3">
             <router-link :to="`/drawers/${drawer.id}`" class="btn btn-primary btn-sm flex-1">查看</router-link>
             <button @click="showQRCode(drawer)" class="btn btn-secondary btn-sm flex-1">二维码</button>
