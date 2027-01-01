@@ -381,6 +381,13 @@ router.put('/:id', (req: any, res) => {
     // 放入/移入抽屉时私有状态跟随抽屉；未选抽屉时用传入值
     const itemPrivate = resolveItemPrivacy(drawer_id, is_private);
 
+    // 未提供图片字段时保留原图，显式传 null 时才清除
+    const hasImageUpdate =
+      Object.prototype.hasOwnProperty.call(req.body, 'image_url') ||
+      Object.prototype.hasOwnProperty.call(req.body, 'image_data');
+    const nextImageUrl = hasImageUpdate ? (image_url || null) : existing.image_url;
+    const nextImageData = hasImageUpdate ? (image_data || null) : existing.image_data;
+
     const result = db.prepare(`
       UPDATE items 
       SET name = ?, description = ?, brand = ?, size = ?, item_category_id = ?, location_id = ?, drawer_id = ?,
@@ -402,8 +409,8 @@ router.put('/:id', (req: any, res) => {
       expiry_date || null,
       quantity,
       itemPrivate,
-      image_url || null,
-      image_data || null,
+      nextImageUrl,
+      nextImageData,
       status || existing.status || 'stored',
       id
     );

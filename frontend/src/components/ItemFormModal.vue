@@ -166,7 +166,7 @@
           <!-- 图片上传 -->
           <div>
             <label class="form-label mb-2">物品图片</label>
-            <ImageUpload v-model="form.image_url" />
+            <ImageUpload :model-value="form.image_url" @update:model-value="onImageChange" />
           </div>
         </div>
       </div>
@@ -185,6 +185,7 @@ import BaseModal from './BaseModal.vue';
 import CategorySelector from './CategorySelector.vue';
 import ImageUpload from './ImageUpload.vue';
 import { itemApi, locationApi, drawerApi } from '../api/modules';
+import { getEntityImageUrl } from '../utils/image';
 
 const props = withDefaults(defineProps<{
   show: boolean;
@@ -245,10 +246,18 @@ const emptyForm = () => ({
 
 const form = reactive(emptyForm());
 
+const imageChanged = ref(false);
+
+const onImageChange = (value: string | null) => {
+  form.image_url = value || undefined;
+  imageChanged.value = true;
+};
+
 // 打开弹窗时根据传入物品重置表单
 const populate = () => {
   const it = props.item;
   Object.assign(form, emptyForm());
+  imageChanged.value = false;
   if (it) {
     Object.assign(form, {
       name: it.name,
@@ -265,7 +274,10 @@ const populate = () => {
       expiry_date: it.expiry_date || '',
       status: it.status || 'stored',
       is_private: !!it.is_private,
-      image_url: it.image_data || it.image_url,
+      image_url:
+        it.image_data ||
+        it.image_url ||
+        (it.has_image ? getEntityImageUrl('items', it.id) : undefined),
     });
   }
   // 抽屉详情场景：锁定抽屉与地点
@@ -337,10 +349,14 @@ const onCategorySelect = ({ itemCategoryId, name }: { itemCategoryId: number | n
 const saveItem = async () => {
   saving.value = true;
   try {
-    const payload = {
-      ...form,
-      image_data: form.image_url,
-    };
+    const payload: Record<string, any> = { ...form };
+    delete payload.image_url;
+
+    if (!props.item || imageChanged.value) {
+      const value = form.image_url;
+      payload.image_data = value || null;
+      payload.image_url = value && !value.startsWith('data:') ? value : null;
+    }
     if (props.item) {
       await itemApi.update(props.item.id, payload);
     } else {

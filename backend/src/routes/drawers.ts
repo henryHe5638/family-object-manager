@@ -247,11 +247,17 @@ router.put('/:id', (req: any, res) => {
     // 获取旧的地点ID
     const oldDrawer: any = existing;
 
+    const hasImageUpdate =
+      Object.prototype.hasOwnProperty.call(req.body, 'image_url') ||
+      Object.prototype.hasOwnProperty.call(req.body, 'image_data');
+    const nextImageUrl = hasImageUpdate ? (image_url || null) : existing.image_url;
+    const nextImageData = hasImageUpdate ? (image_data || null) : existing.image_data;
+
     const result = db.prepare(`
       UPDATE drawers 
       SET name = ?, description = ?, location_id = ?, parent_id = ?, is_private = ?, image_url = ?, image_data = ?
       WHERE id = ?
-    `).run(name, description, location_id, parent_id, is_private ? 1 : 0, image_url, image_data, id);
+    `).run(name, description, location_id, parent_id, is_private ? 1 : 0, nextImageUrl, nextImageData, id);
 
     if (result.changes === 0) {
       return res.status(404).json({ error: '抽屉不存在' });
